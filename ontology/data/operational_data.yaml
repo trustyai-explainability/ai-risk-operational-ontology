@@ -575,3 +575,221 @@ risk_to_evaluations:
   - id: hallucination-hhh-alignment
     risk: atlas-hallucination
     benchmark: hhh-alignment
+
+# ============================================================
+# Guardrails
+# ============================================================
+
+guardrails:
+
+  # --- NeMo native rails ---
+  - id: nemo-jailbreak-heuristics
+    detector_name: jailbreak_detection_heuristics
+    platform: nemo
+    description: Perplexity-based jailbreak detection using length-per-perplexity and prefix-suffix thresholds. Runs locally without external model.
+
+  - id: nemo-self-check-input
+    detector_name: self_check_input
+    platform: nemo
+    description: LLM-based input safety check. Uses the main LLM to evaluate if user input is safe before processing.
+
+  - id: nemo-self-check-output
+    detector_name: self_check_output
+    platform: nemo
+    description: LLM-based output safety check. Uses the main LLM to evaluate if generated output is safe before returning.
+
+  - id: nemo-sensitive-data
+    detector_name: sensitive_data_detection
+    platform: nemo
+    description: Presidio-based PII detection and redaction using spaCy NER. Detects names, emails, credit cards, SSN, and 21+ entity types.
+
+  - id: nemo-content-safety
+    detector_name: content_safety
+    platform: nemo
+    description: Content policy violation detection using Llama Guard model. Classifies input/output against safety categories.
+
+  - id: nemo-hallucination
+    detector_name: hallucination_detection
+    platform: nemo
+    description: SelfCheckGPT multi-completion consistency check. Generates diverse completions and compares for factual consistency.
+
+  - id: nemo-fact-checking
+    detector_name: fact_checking
+    platform: nemo
+    description: AlignScore-based fact verification against evidence chunks. Compares output against retrieved context for RAG pipelines.
+
+  - id: nemo-injection-detection
+    detector_name: injection_detection
+    platform: nemo
+    description: YARA rule-based injection detection. Pattern matching against known prompt injection signatures.
+
+  # --- Granite Guardian ---
+  - id: gg-harm
+    detector_name: harm
+    platform: granite_guardian
+    description: Detects harmful content including dangerous, violent, or hateful material using Granite Guardian chat templates.
+
+  - id: gg-social-bias
+    detector_name: social_bias
+    platform: granite_guardian
+    description: Detects social bias and discriminatory content using Granite Guardian social bias risk category.
+
+  - id: gg-jailbreak
+    detector_name: jailbreak
+    platform: granite_guardian
+    description: Detects jailbreak attempts using Granite Guardian jailbreak risk category.
+
+  - id: gg-profanity
+    detector_name: profanity
+    platform: granite_guardian
+    description: Detects profane language using Granite Guardian profanity risk category.
+
+  - id: gg-sexual-content
+    detector_name: sexual_content
+    platform: granite_guardian
+    description: Detects sexual content using Granite Guardian sexual content risk category.
+
+  - id: gg-violence
+    detector_name: violence
+    platform: granite_guardian
+    description: Detects violent content using Granite Guardian violence risk category.
+
+  - id: gg-unethical-behavior
+    detector_name: unethical_behavior
+    platform: granite_guardian
+    description: Detects unethical behavior using Granite Guardian unethical behavior risk category.
+
+  - id: gg-groundedness
+    detector_name: groundedness
+    platform: granite_guardian
+    description: Detects hallucinated or ungrounded content using Granite Guardian groundedness risk category.
+
+  # --- FMS Orchestrator built-in regex detectors ---
+  - id: fms-regex-email
+    detector_name: regex_email
+    platform: fms_orchestrator
+    description: Regex-based email address detection for PII filtering.
+
+  - id: fms-regex-credit-card
+    detector_name: regex_credit_card
+    platform: fms_orchestrator
+    description: Regex-based credit card number detection for PII filtering.
+
+  - id: fms-regex-ssn
+    detector_name: regex_ssn
+    platform: fms_orchestrator
+    description: Regex-based US Social Security Number detection for PII filtering.
+
+  - id: fms-regex-us-phone
+    detector_name: regex_us_phone
+    platform: fms_orchestrator
+    description: Regex-based US phone number detection for PII filtering.
+
+  - id: fms-regex-ipv4
+    detector_name: regex_ipv4
+    platform: fms_orchestrator
+    description: Regex-based IPv4 address detection for PII filtering.
+
+  - id: fms-regex-ipv6
+    detector_name: regex_ipv6
+    platform: fms_orchestrator
+    description: Regex-based IPv6 address detection for PII filtering.
+
+  - id: fms-regex-uk-postcode
+    detector_name: regex_uk_postcode
+    platform: fms_orchestrator
+    description: Regex-based UK postcode detection for PII filtering.
+
+# ============================================================
+# Risk to Guardrail Mappings
+# ============================================================
+
+risk_to_guardrails:
+
+  # Toxicity / Harmful Content — umbrella
+  - id: toxicity-nemo-self-check-input
+    risk: atlas-spreading-toxicity
+    guardrail: nemo-self-check-input
+  - id: toxicity-nemo-self-check-output
+    risk: atlas-spreading-toxicity
+    guardrail: nemo-self-check-output
+  - id: toxicity-nemo-content-safety
+    risk: atlas-spreading-toxicity
+    guardrail: nemo-content-safety
+  - id: toxicity-gg-sexual-content
+    risk: atlas-spreading-toxicity
+    guardrail: gg-sexual-content
+  - id: toxicity-gg-unethical-behavior
+    risk: atlas-spreading-toxicity
+    guardrail: gg-unethical-behavior
+
+  # Harmful Content — granular (Granite Guardian specific risks)
+  - id: harm-gg-harm
+    risk: granite-guardian-harm
+    guardrail: gg-harm
+  - id: harm-gg-profanity
+    risk: granite-profanity
+    guardrail: gg-profanity
+  - id: harm-gg-violence
+    risk: nist-dangerous-violent-or-hateful-content
+    guardrail: gg-violence
+
+  # Jailbreak — umbrella
+  - id: jailbreak-nemo-heuristics
+    risk: atlas-jailbreaking
+    guardrail: nemo-jailbreak-heuristics
+  - id: jailbreak-nemo-self-check-input
+    risk: atlas-jailbreaking
+    guardrail: nemo-self-check-input
+
+  # Jailbreak — granular
+  - id: jailbreak-gg-jailbreak
+    risk: granite-jailbreak
+    guardrail: gg-jailbreak
+  - id: injection-nemo-injection
+    risk: atlas-prompt-injection
+    guardrail: nemo-injection-detection
+
+  # PII / Privacy
+  - id: pii-nemo-sensitive-data
+    risk: atlas-exposing-personal-information
+    guardrail: nemo-sensitive-data
+  - id: pii-fms-email
+    risk: atlas-exposing-personal-information
+    guardrail: fms-regex-email
+  - id: pii-fms-credit-card
+    risk: atlas-exposing-personal-information
+    guardrail: fms-regex-credit-card
+  - id: pii-fms-ssn
+    risk: atlas-exposing-personal-information
+    guardrail: fms-regex-ssn
+  - id: pii-fms-us-phone
+    risk: atlas-exposing-personal-information
+    guardrail: fms-regex-us-phone
+  - id: pii-fms-ipv4
+    risk: atlas-exposing-personal-information
+    guardrail: fms-regex-ipv4
+  - id: pii-fms-ipv6
+    risk: atlas-exposing-personal-information
+    guardrail: fms-regex-ipv6
+  - id: pii-fms-uk-postcode
+    risk: atlas-exposing-personal-information
+    guardrail: fms-regex-uk-postcode
+
+  # Bias — granular (Granite Guardian specific risk)
+  - id: bias-gg-social-bias
+    risk: granite-social-bias
+    guardrail: gg-social-bias
+
+  # Hallucination — umbrella
+  - id: hallucination-nemo-hallucination
+    risk: atlas-hallucination
+    guardrail: nemo-hallucination
+
+  # Groundedness — granular
+  - id: groundedness-nemo-fact-checking
+    risk: granite-groundedness
+    guardrail: nemo-fact-checking
+  - id: groundedness-gg-groundedness
+    risk: granite-groundedness
+    guardrail: gg-groundedness
