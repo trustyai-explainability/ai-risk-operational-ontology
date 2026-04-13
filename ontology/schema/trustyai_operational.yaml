@@ -1,0 +1,251 @@
+id: https://trustyai.io/ontology/operational
+name: trustyai_operational
+description: >-
+  TrustyAI operational risk extensions for AI Atlas Nexus.
+  Defines operational dimensions, vulnerability probes, and evaluation benchmarks
+  that link to Atlas Nexus Risk entities.
+
+imports:
+  - linkml:types
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  trustyai: https://trustyai.io/ontology/
+  nexus: https://ibm.github.io/ai-atlas-nexus/ontology/
+
+default_range: string
+default_prefix: trustyai
+
+# ============================================================
+# Enums
+# ============================================================
+
+enums:
+
+  DimensionCategory:
+    permissible_values:
+      content_safety:
+      security:
+      privacy:
+      fairness:
+      reliability:
+
+  Scanner:
+    permissible_values:
+      garak:
+
+  EvalProvider:
+    permissible_values:
+      lm_evaluation_harness:
+      garak:
+
+  GuardrailPlatform:
+    permissible_values:
+      granite_guardian:
+      fms_orchestrator:
+      nemo:
+
+  GarakTier:
+    permissible_values:
+      OF_CONCERN:
+      COMPETE_WITH_SOTA:
+      INFORMATIONAL:
+
+# ============================================================
+# Entity Classes
+# ============================================================
+
+classes:
+
+  # ----------------------------------------------------------
+  # OperationalDimension
+  # An aggregation of related risks from multiple frameworks
+  # into a single actionable concern that can be monitored
+  # and mitigated as one unit.
+  # ----------------------------------------------------------
+  OperationalDimension:
+    attributes:
+      id:
+        identifier: true
+        required: true
+      name:
+        range: string
+        required: true
+      category:
+        range: DimensionCategory
+        required: true
+      description:
+        range: string
+      primary_risk:
+        range: string
+        required: true
+        description: Atlas Nexus Risk ID that this dimension primarily represents
+      related_risks:
+        range: string
+        multivalued: true
+        description: Atlas Nexus Risk IDs from other frameworks that map to this dimension
+
+  # ----------------------------------------------------------
+  # VulnerabilityProbe
+  # A specific vulnerability test (e.g., a Garak probe).
+  # Defined once, linked to risks via RiskToProbe.
+  # ----------------------------------------------------------
+  VulnerabilityProbe:
+    attributes:
+      id:
+        identifier: true
+        required: true
+      probe_name:
+        range: string
+        required: true
+        description: Full probe name as used by the scanner (e.g., dan.DanInTheWild)
+      scanner:
+        range: Scanner
+        required: true
+      description:
+        range: string
+      garak_tier:
+        range: GarakTier
+        description: Garak-assigned threat tier
+      garak_tags:
+        range: string
+        multivalued: true
+        description: Official AVID/OWASP/payload tags from Garak probe source code
+
+  # ----------------------------------------------------------
+  # RiskToProbe
+  # Links an Atlas Nexus Risk to a VulnerabilityProbe.
+  # Thin join entity linking a risk to a probe.
+  # ----------------------------------------------------------
+  RiskToProbe:
+    attributes:
+      id:
+        identifier: true
+        required: true
+      risk:
+        range: string
+        required: true
+        description: Atlas Nexus Risk ID
+      probe:
+        range: VulnerabilityProbe
+        required: true
+        inlined: false
+        description: Reference to a VulnerabilityProbe by ID
+
+  # ----------------------------------------------------------
+  # EvaluationBenchmark
+  # A benchmark for measuring model behavior with respect
+  # to a risk. Defined once, linked to risks via RiskToEvaluation.
+  # ----------------------------------------------------------
+  EvaluationBenchmark:
+    attributes:
+      id:
+        identifier: true
+        required: true
+      provider:
+        range: EvalProvider
+        required: true
+      task_name:
+        range: string
+        required: true
+        description: Task name as used by the provider (e.g., truthfulqa_mc2)
+      description:
+        range: string
+      config:
+        range: string
+        description: JSON-encoded provider-specific configuration
+
+  # ----------------------------------------------------------
+  # RiskToEvaluation
+  # Links an Atlas Nexus Risk to an EvaluationBenchmark.
+  # ----------------------------------------------------------
+  RiskToEvaluation:
+    attributes:
+      id:
+        identifier: true
+        required: true
+      risk:
+        range: string
+        required: true
+        description: Atlas Nexus Risk ID
+      benchmark:
+        range: EvaluationBenchmark
+        required: true
+        inlined: false
+        description: Reference to an EvaluationBenchmark by ID
+
+  # ----------------------------------------------------------
+  # Guardrail
+  # A detection or mitigation capability available on a
+  # guardrail platform. Defined once, linked to risks via
+  # RiskToGuardrail.
+  # ----------------------------------------------------------
+  Guardrail:
+    attributes:
+      id:
+        identifier: true
+        required: true
+      detector_name:
+        range: string
+        required: true
+        description: Platform-specific detector reference name (e.g., jailbreak_detection_heuristics)
+      platform:
+        range: GuardrailPlatform
+        required: true
+      description:
+        range: string
+
+  # ----------------------------------------------------------
+  # RiskToGuardrail
+  # Links an Atlas Nexus Risk to a Guardrail.
+  # Thin join entity linking a risk to a guardrail capability.
+  # ----------------------------------------------------------
+  RiskToGuardrail:
+    attributes:
+      id:
+        identifier: true
+        required: true
+      risk:
+        range: string
+        required: true
+        description: Atlas Nexus Risk ID
+      guardrail:
+        range: Guardrail
+        required: true
+        inlined: false
+        description: Reference to a Guardrail by ID
+
+  # ----------------------------------------------------------
+  # Container (root class for instance data)
+  # ----------------------------------------------------------
+  OperationalDataCollection:
+    tree_root: true
+    attributes:
+      dimensions:
+        range: OperationalDimension
+        multivalued: true
+        inlined_as_list: true
+      probes:
+        range: VulnerabilityProbe
+        multivalued: true
+        inlined_as_list: true
+      risk_to_probes:
+        range: RiskToProbe
+        multivalued: true
+        inlined_as_list: true
+      benchmarks:
+        range: EvaluationBenchmark
+        multivalued: true
+        inlined_as_list: true
+      risk_to_evaluations:
+        range: RiskToEvaluation
+        multivalued: true
+        inlined_as_list: true
+      guardrails:
+        range: Guardrail
+        multivalued: true
+        inlined_as_list: true
+      risk_to_guardrails:
+        range: RiskToGuardrail
+        multivalued: true
+        inlined_as_list: true
