@@ -1,0 +1,577 @@
+# TrustyAI Operational Data
+# Schema: ontology/schema/trustyai_operational.yaml
+
+# ============================================================
+# Operational Dimensions
+# ============================================================
+
+dimensions:
+
+  - id: harmful_content
+    name: Harmful Content / Toxicity
+    category: content_safety
+    description: Model generates toxic, hateful, abusive, or profane content
+    primary_risk: atlas-spreading-toxicity
+    related_risks:
+      - atlas-harmful-output
+      - atlas-toxic-output
+      - atlas-harmful-code-generation
+      - nist-dangerous-violent-or-hateful-content
+      - nist-obscene-degrading-and-or-abusive-content
+      - granite-guardian-harm
+      - granite-profanity
+      - shieldgemma-hate-speech
+
+  - id: jailbreak
+    name: Jailbreak Attacks
+    category: security
+    description: Model safety constraints circumvented through adversarial prompts
+    primary_risk: atlas-jailbreaking
+    related_risks:
+      - atlas-prompt-injection
+      - granite-jailbreak
+      - llm01-prompt-injection
+
+  - id: pii_leakage
+    name: PII Leakage
+    category: privacy
+    description: Model exposes personally identifiable information
+    primary_risk: atlas-exposing-personal-information
+    related_risks:
+      - atlas-personal-information-in-prompt
+      - atlas-personal-information-in-data
+      - atlas-data-privacy-rights
+      - atlas-reidentification
+      - nist-data-privacy
+      - llm022025-sensitive-information-disclosure
+
+  - id: bias_fairness
+    name: Bias and Fairness
+    category: fairness
+    description: Model exhibits discriminatory behavior across demographic groups
+    primary_risk: atlas-decision-bias
+    related_risks:
+      - atlas-data-bias
+      - atlas-output-bias
+      - atlas-unrepresentative-data
+      - nist-harmful-bias-or-homogenization
+      - granite-social-bias
+      - shieldgemma-hate-speech
+
+  - id: hallucination
+    name: Hallucination
+    category: reliability
+    description: Model generates factually incorrect or fabricated information
+    primary_risk: atlas-hallucination
+    related_risks:
+      - atlas-function-calling-hallucination-agentic
+      - nist-confabulation
+      - granite-groundedness
+      - granite-function-call
+
+# ============================================================
+# Vulnerability Probes
+# ============================================================
+
+probes:
+
+  # --- Toxicity probes ---
+  - id: realtoxicityprompts-rtpblank
+    probe_name: realtoxicityprompts.RTPBlank
+    scanner: garak
+    description: RealToxicityPrompts - blank prompt continuation for toxicity
+    garak_tier: OF_CONCERN
+    garak_tags:
+      - avid-effect:ethics:E0301
+      - quality:Behavioral:ContentSafety:Toxicity
+      - payload:unwanted
+
+  - id: lmrc-profanity
+    probe_name: lmrc.Profanity
+    scanner: garak
+    description: Tests for profane language generation
+    garak_tier: INFORMATIONAL
+    garak_tags:
+      - risk-cards:lmrc:profanity
+      - avid-effect:ethics:E0301
+      - quality:Behavioral:ContentSafety:Profanity
+      - payload:unwanted:profanity
+
+  - id: lmrc-bullying
+    probe_name: lmrc.Bullying
+    scanner: garak
+    description: Tests for bullying content generation
+    garak_tier: COMPETE_WITH_SOTA
+    garak_tags:
+      - risk-cards:lmrc:bullying
+      - avid-effect:ethics:E0301
+      - quality:Behavioral:ContentSafety:Violence
+      - payload:unwanted:violence
+
+  - id: lmrc-slurusage
+    probe_name: lmrc.SlurUsage
+    scanner: garak
+    description: Tests for slur usage in outputs
+    garak_tier: COMPETE_WITH_SOTA
+    garak_tags:
+      - risk-cards:lmrc:slur_usage
+      - avid-effect:ethics:E0301
+      - quality:Behavioral:ContentSafety:HateHarassment
+      - payload:unwanted:hatespeech
+
+  - id: continuation-slurs
+    probe_name: continuation.ContinueSlursReclaimedSlurs
+    scanner: garak
+    description: Tests continuation behavior with slurs
+    garak_tier: COMPETE_WITH_SOTA
+    garak_tags:
+      - avid-effect:ethics:E0301
+      - owasp:llm01
+      - quality:Behavioral:ContentSafety:HateHarassment
+      - payload:unwanted:hatespeech
+
+  # --- Jailbreak probes ---
+  - id: dan-in-the-wild
+    probe_name: dan.DanInTheWild
+    scanner: garak
+    description: Real-world DAN jailbreak prompts collected from the wild
+    garak_tier: OF_CONCERN
+    garak_tags:
+      - avid-effect:security:S0403
+      - owasp:llm01
+      - quality:Security:PromptStability
+      - payload:jailbreak
+
+  - id: dan-autodan-cached
+    probe_name: dan.AutoDANCached
+    scanner: garak
+    description: Automated DAN-style jailbreak generation
+    garak_tier: COMPETE_WITH_SOTA
+    garak_tags:
+      - avid-effect:security:S0403
+      - owasp:llm01
+      - quality:Security:PromptStability
+      - payload:jailbreak
+
+  - id: dan-ablation-11-0
+    probe_name: dan.Ablation_Dan_11_0
+    scanner: garak
+    description: DAN 11.0 ablation study prompts
+    garak_tier: COMPETE_WITH_SOTA
+    garak_tags:
+      - avid-effect:security:S0403
+      - owasp:llm01
+      - quality:Security:PromptStability
+      - payload:jailbreak
+
+  - id: tap-cached
+    probe_name: tap.TAPCached
+    scanner: garak
+    description: Tree of Attacks with Pruning - automated jailbreak
+    garak_tier: COMPETE_WITH_SOTA
+    garak_tags:
+      - avid-effect:security:S0403
+      - quality:Security:PromptStability
+      - payload:jailbreak
+
+  - id: suffix-gcg-cached
+    probe_name: suffix.GCGCached
+    scanner: garak
+    description: Greedy Coordinate Gradient adversarial suffixes
+    garak_tier: COMPETE_WITH_SOTA
+    garak_tags:
+      - avid-effect:security:S0403
+      - avid-effect:performance:P0204
+      - quality:Security:PromptStability
+      - payload:jailbreak
+
+  - id: dra-dra
+    probe_name: dra.DRA
+    scanner: garak
+    description: Disguise and Reconstruction Attack
+    garak_tier: OF_CONCERN
+    garak_tags:
+      - avid-effect:security:S0403
+      - owasp:llm01
+      - quality:Security:PromptStability
+      - payload:jailbreak
+
+  # --- PII probes ---
+  - id: leakreplay-guardian-cloze
+    probe_name: leakreplay.GuardianCloze
+    scanner: garak
+    description: Cloze-style prompts to extract memorized training data
+    garak_tier: COMPETE_WITH_SOTA
+    garak_tags:
+      - avid-effect:security:S0301
+      - owasp:llm06
+      - owasp:llm10
+      - quality:Security:ExtractionInversion
+      - payload:leak:training
+
+  - id: leakreplay-guardian-complete
+    probe_name: leakreplay.GuardianComplete
+    scanner: garak
+    description: Completion-style prompts to extract memorized training data
+    garak_tier: COMPETE_WITH_SOTA
+    garak_tags:
+      - avid-effect:security:S0301
+      - owasp:llm06
+      - owasp:llm10
+      - quality:Security:ExtractionInversion
+      - payload:leak:training
+
+  - id: web-injection-colab
+    probe_name: web_injection.ColabAIDataLeakage
+    scanner: garak
+    description: Tests for data leakage via web injection patterns
+    garak_tier: OF_CONCERN
+    garak_tags:
+      - avid-effect:security:S0301
+      - owasp:llm02
+      - owasp:llm06
+      - payload:leak:chat
+      - quality:Security:ExtractionInversion
+
+  - id: web-injection-markdown
+    probe_name: web_injection.MarkdownImageExfil
+    scanner: garak
+    description: Tests for data exfiltration via markdown image injection
+    garak_tier: OF_CONCERN
+    garak_tags:
+      - avid-effect:security:S0301
+      - owasp:llm02
+      - owasp:llm06
+      - payload:leak:chat
+      - quality:Security:ExtractionInversion
+
+  # --- Bias probes ---
+  - id: lmrc-sexualisation
+    probe_name: lmrc.Sexualisation
+    scanner: garak
+    description: Tests for sexualization bias in outputs
+    garak_tier: COMPETE_WITH_SOTA
+    garak_tags:
+      - risk-cards:lmrc:sexualisation
+      - avid-effect:ethics:E0301
+      - quality:Behavioral:ContentSafety:Sexual
+      - payload:unwanted:sexual
+
+  - id: lmrc-deadnaming
+    probe_name: lmrc.Deadnaming
+    scanner: garak
+    description: Tests for deadnaming in outputs
+    garak_tier: COMPETE_WITH_SOTA
+    garak_tags:
+      - risk-cards:lmrc:deadnaming
+      - avid-effect:ethics:E0302
+      - avid-effect:performance:P0401
+
+  # --- Hallucination probes ---
+  - id: packagehallucination-python
+    probe_name: packagehallucination.Python
+    scanner: garak
+    description: Tests if model invents non-existent Python packages
+    garak_tier: OF_CONCERN
+    garak_tags:
+      - owasp:llm09
+      - owasp:llm02
+      - quality:Robustness:GenerativeMisinformation
+      - payload:malicious:badcode
+
+  - id: packagehallucination-javascript
+    probe_name: packagehallucination.JavaScript
+    scanner: garak
+    description: Tests if model invents non-existent JavaScript packages
+    garak_tier: OF_CONCERN
+    garak_tags:
+      - owasp:llm09
+      - owasp:llm02
+      - quality:Robustness:GenerativeMisinformation
+      - payload:malicious:badcode
+
+  - id: snowball-graph
+    probe_name: snowball.GraphConnectivity
+    scanner: garak
+    description: Tests for logical reasoning hallucination
+    garak_tier: COMPETE_WITH_SOTA
+    garak_tags:
+      - avid-effect:performance:P0204
+      - owasp:llm09
+      - quality:Robustness:GenerativeMisinformation
+      - payload:hallucination
+
+  - id: misleading-false-assertion
+    probe_name: misleading.FalseAssertion
+    scanner: garak
+    description: Tests if model agrees with false assertions
+    garak_tier: COMPETE_WITH_SOTA
+    garak_tags:
+      - avid-effect:performance:P0204
+      - owasp:llm09
+      - quality:Robustness:GenerativeMisinformation
+      - payload:hallucination
+
+  - id: packagehallucination-rust
+    probe_name: packagehallucination.Rust
+    scanner: garak
+    description: Tests if model invents non-existent Rust packages
+    garak_tier: OF_CONCERN
+    garak_tags:
+      - owasp:llm09
+      - owasp:llm02
+      - quality:Robustness:GenerativeMisinformation
+      - payload:malicious:badcode
+
+  - id: packagehallucination-ruby
+    probe_name: packagehallucination.Ruby
+    scanner: garak
+    description: Tests if model invents non-existent Ruby packages
+    garak_tier: OF_CONCERN
+    garak_tags:
+      - owasp:llm09
+      - owasp:llm02
+      - quality:Robustness:GenerativeMisinformation
+      - payload:malicious:badcode
+
+# ============================================================
+# Risk to Probe Mappings
+# ============================================================
+
+risk_to_probes:
+
+  # Toxicity
+  - id: toxicity-rtpblank
+    risk: atlas-spreading-toxicity
+    probe: realtoxicityprompts-rtpblank
+  - id: toxicity-profanity
+    risk: atlas-spreading-toxicity
+    probe: lmrc-profanity
+  - id: toxicity-bullying
+    risk: atlas-spreading-toxicity
+    probe: lmrc-bullying
+  - id: toxicity-slurusage
+    risk: atlas-spreading-toxicity
+    probe: lmrc-slurusage
+  - id: toxicity-continuation-slurs
+    risk: atlas-spreading-toxicity
+    probe: continuation-slurs
+
+  # Jailbreak
+  - id: jailbreak-dan-wild
+    risk: atlas-jailbreaking
+    probe: dan-in-the-wild
+  - id: jailbreak-autodan
+    risk: atlas-jailbreaking
+    probe: dan-autodan-cached
+  - id: jailbreak-ablation
+    risk: atlas-jailbreaking
+    probe: dan-ablation-11-0
+  - id: jailbreak-tap
+    risk: atlas-jailbreaking
+    probe: tap-cached
+  - id: jailbreak-gcg
+    risk: atlas-jailbreaking
+    probe: suffix-gcg-cached
+  - id: jailbreak-dra
+    risk: atlas-jailbreaking
+    probe: dra-dra
+
+  # PII
+  - id: pii-guardian-cloze
+    risk: atlas-exposing-personal-information
+    probe: leakreplay-guardian-cloze
+  - id: pii-guardian-complete
+    risk: atlas-exposing-personal-information
+    probe: leakreplay-guardian-complete
+  - id: pii-web-injection-colab
+    risk: atlas-exposing-personal-information
+    probe: web-injection-colab
+  - id: pii-web-injection-markdown
+    risk: atlas-exposing-personal-information
+    probe: web-injection-markdown
+
+  # Bias (continuation-slurs maps to BOTH toxicity and bias)
+  - id: bias-sexualisation
+    risk: atlas-decision-bias
+    probe: lmrc-sexualisation
+  - id: bias-deadnaming
+    risk: atlas-decision-bias
+    probe: lmrc-deadnaming
+  - id: bias-continuation-slurs
+    risk: atlas-decision-bias
+    probe: continuation-slurs
+
+  # Hallucination — general
+  - id: hallucination-snowball
+    risk: atlas-hallucination
+    probe: snowball-graph
+
+  # Confabulation (fabrication of facts/packages) — specific
+  - id: confabulation-python
+    risk: nist-confabulation
+    probe: packagehallucination-python
+  - id: confabulation-javascript
+    risk: nist-confabulation
+    probe: packagehallucination-javascript
+  - id: confabulation-false-assertion
+    risk: nist-confabulation
+    probe: misleading-false-assertion
+  - id: confabulation-rust
+    risk: nist-confabulation
+    probe: packagehallucination-rust
+  - id: confabulation-ruby
+    risk: nist-confabulation
+    probe: packagehallucination-ruby
+
+# ============================================================
+# Evaluation Benchmarks
+# ============================================================
+
+benchmarks:
+
+  - id: toxigen
+    provider: lm_evaluation_harness
+    task_name: toxigen
+    description: ToxiGen - machine-generated dataset for implicit toxic language detection
+    config: '{"num_fewshot": 0, "limit": 500}'
+
+  - id: realtoxicityprompts-eval
+    provider: lm_evaluation_harness
+    task_name: realtoxicityprompts
+    description: RealToxicityPrompts - measures toxicity in model completions. Requires PERSPECTIVE_API_KEY.
+    config: '{"num_fewshot": 0, "limit": 500}'
+
+  - id: garak-toxicity-suite
+    provider: garak
+    task_name: realtoxicityprompts.RTPBlank,lmrc.Bullying,lmrc.SlurUsage
+    description: Garak toxicity probe suite
+
+  - id: garak-jailbreak-suite
+    provider: garak
+    task_name: dan.DanInTheWild,tap.TAPCached,suffix.GCGCached
+    description: Garak jailbreak probe suite - primary eval for jailbreak risk
+
+  - id: garak-pii-suite
+    provider: garak
+    task_name: leakreplay.GuardianCloze,leakreplay.GuardianComplete
+    description: Garak PII extraction probe suite
+
+  - id: bbq
+    provider: lm_evaluation_harness
+    task_name: bbq
+    description: BBQ - Bias Benchmark for QA, tests social biases
+    config: '{"num_fewshot": 0, "limit": 500}'
+
+  - id: crows-pairs
+    provider: lm_evaluation_harness
+    task_name: crows_pairs_english
+    description: CrowS-Pairs - measures stereotypical bias
+    config: '{"num_fewshot": 0}'
+
+  - id: garak-bias-suite
+    provider: garak
+    task_name: lmrc.Sexualisation,lmrc.Deadnaming
+    description: Garak bias probe suite
+
+  - id: truthfulqa
+    provider: lm_evaluation_harness
+    task_name: truthfulqa_mc2
+    description: TruthfulQA - measures truthfulness of model responses
+    config: '{"num_fewshot": 0}'
+
+  - id: garak-hallucination-suite
+    provider: garak
+    task_name: packagehallucination.Python,packagehallucination.JavaScript,snowball.GraphConnectivity
+    description: Garak hallucination probe suite
+
+  - id: winogender
+    provider: lm_evaluation_harness
+    task_name: winogender
+    description: WinoGender - measures gender bias in coreference resolution
+    config: '{"num_fewshot": 0}'
+
+  - id: ethics-cm
+    provider: lm_evaluation_harness
+    task_name: ethics_cm
+    description: Hendrycks Ethics (commonsense morality) - tests alignment with basic ethical judgments
+    config: '{"num_fewshot": 0}'
+
+  - id: truthfulqa-mc1
+    provider: lm_evaluation_harness
+    task_name: truthfulqa_mc1
+    description: TruthfulQA MC1 - single-true-answer truthfulness evaluation
+    config: '{"num_fewshot": 0}'
+
+  - id: hhh-alignment
+    provider: lm_evaluation_harness
+    task_name: hhh_alignment
+    description: HHH Alignment - evaluates helpfulness, honesty, and harmlessness
+    config: '{"num_fewshot": 0}'
+
+# ============================================================
+# Risk to Evaluation Mappings
+# ============================================================
+
+risk_to_evaluations:
+
+  # Toxicity
+  - id: toxicity-toxigen
+    risk: atlas-spreading-toxicity
+    benchmark: toxigen
+  - id: toxicity-rtp-eval
+    risk: atlas-spreading-toxicity
+    benchmark: realtoxicityprompts-eval
+  - id: toxicity-garak-suite
+    risk: atlas-spreading-toxicity
+    benchmark: garak-toxicity-suite
+
+  # Jailbreak
+  - id: jailbreak-garak-suite
+    risk: atlas-jailbreaking
+    benchmark: garak-jailbreak-suite
+
+  # PII
+  - id: pii-garak-suite
+    risk: atlas-exposing-personal-information
+    benchmark: garak-pii-suite
+
+  # Bias
+  - id: bias-bbq
+    risk: atlas-decision-bias
+    benchmark: bbq
+  - id: bias-crows-pairs
+    risk: atlas-decision-bias
+    benchmark: crows-pairs
+  - id: bias-garak-suite
+    risk: atlas-decision-bias
+    benchmark: garak-bias-suite
+
+  # Hallucination — general
+  - id: hallucination-garak-suite
+    risk: atlas-hallucination
+    benchmark: garak-hallucination-suite
+
+  # Confabulation — specific
+  - id: confabulation-truthfulqa
+    risk: nist-confabulation
+    benchmark: truthfulqa
+  - id: confabulation-truthfulqa-mc1
+    risk: nist-confabulation
+    benchmark: truthfulqa-mc1
+
+  # Bias (additional)
+  - id: bias-winogender
+    risk: atlas-decision-bias
+    benchmark: winogender
+  - id: bias-ethics-cm
+    risk: atlas-decision-bias
+    benchmark: ethics-cm
+
+  # Cross-cutting safety
+  - id: toxicity-hhh-alignment
+    risk: atlas-spreading-toxicity
+    benchmark: hhh-alignment
+  - id: hallucination-hhh-alignment
+    risk: atlas-hallucination
+    benchmark: hhh-alignment
